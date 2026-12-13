@@ -13,6 +13,8 @@ internal sealed class RtspHealthCheck(ReferenceExpression connectionString) : IH
     /// <inheritdoc />
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         try
         {
             var address = await connectionString.GetValueAsync(cancellationToken).ConfigureAwait(false);
@@ -30,6 +32,8 @@ internal sealed class RtspHealthCheck(ReferenceExpression connectionString) : IH
 
             using var reader = new StreamReader(stream, Encoding.ASCII);
             var status = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             return status?.StartsWith("RTSP/1.0 200 ", StringComparison.Ordinal) == true
                 ? HealthCheckResult.Healthy()
