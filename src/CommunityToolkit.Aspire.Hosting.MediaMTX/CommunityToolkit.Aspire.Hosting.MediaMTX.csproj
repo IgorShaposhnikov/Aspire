@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>An Aspire hosting integration for MediaMTX, a real-time media server and proxy supporting RTSP, RTMP, HLS, WebRTC and SRT.</Description>
+    <AdditionalPackageTags>hosting mediamtx streaming media rtsp rtmp hls webrtc srt</AdditionalPackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CommunityToolkit.Aspire.Hosting.MediaMTX.Tests" />
+  </ItemGroup>
+
+</Project>

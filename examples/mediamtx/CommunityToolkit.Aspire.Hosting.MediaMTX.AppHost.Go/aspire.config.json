@@ -1,0 +1,12 @@
+{
+  "appHost": {
+    "path": "apphost.go",
+    "language": "go"
+  },
+  "sdk": {
+    "version": "17.0.0"
+  },
+  "packages": {
+    "CommunityToolkit.Aspire.Hosting.MediaMTX": "../../../src/CommunityToolkit.Aspire.Hosting.MediaMTX/CommunityToolkit.Aspire.Hosting.MediaMTX.csproj"
+  }
+}
