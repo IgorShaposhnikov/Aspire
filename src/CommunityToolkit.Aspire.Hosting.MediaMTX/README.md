@@ -42,6 +42,8 @@ WebRTC signaling uses HTTP, but media uses a directly published UDP endpoint. Th
 
 Use a distinct media port for each WebRTC-enabled resource. Do not remap only the host port of the WebRTC media endpoint.
 
+These helpers publish the optional endpoints on the host. Without them, MediaMTX may still start the corresponding listeners inside the container according to its configuration.
+
 ### Custom configuration
 
 ```csharp
@@ -73,6 +75,16 @@ Alternatively, use `WithRecordingsBindMount("./recordings")`. Both helpers mount
 | srt | 8890 | UDP | WithSrt |
 
 The integration does not publish the Control API or metrics endpoints. The upstream default configuration is intended for trusted local development; configure authentication, TLS and network access before exposing the service to untrusted clients.
+
+## Example stream
+
+The [C# AppHost](../../examples/mediamtx/CommunityToolkit.Aspire.Hosting.MediaMTX.AppHost) uses the FFmpeg variant to publish a synthetic H.264 test stream over RTSP. Start the AppHost, then use the endpoint addresses shown in the Aspire dashboard:
+
+- RTSP: append `/test` to the RTSP URI and read using TCP transport.
+- HLS: append `/test/` for the built-in player or `/test/index.m3u8` for the playlist.
+- WebRTC: append `/test/` to the WebRTC HTTP endpoint to open the player in a browser on the development machine.
+
+The example publishes UDP port 8189 directly and advertises loopback as an ICE candidate. Ensure that this port is available before starting it. The automated integration tests verify HLS segment delivery and WHEP signaling; browser playback is a separate end-to-end check of ICE and media connectivity.
 
 ## Upstream image
 

@@ -124,6 +124,39 @@ public class MediaMTXResourceCreationTests
     }
 
     [Fact]
+    public async Task MediaEndpointsConfigureMatchingServerListeners()
+    {
+        var builder = DistributedApplication.CreateBuilder();
+        var media = builder.AddMediaMTX("media")
+            .WithWebRtc(mediaPort: 18189, additionalHosts: "127.0.0.1,media.example.com")
+            .WithSrt(18890);
+
+        var context = new EnvironmentCallbackContext(builder.ExecutionContext);
+        foreach (var annotation in media.Resource.Annotations.OfType<EnvironmentCallbackAnnotation>())
+        {
+            await annotation.Callback(context);
+        }
+
+        Assert.Equal("tcp", context.EnvironmentVariables["MTX_RTSPTRANSPORTS"]);
+        Assert.Equal("true", context.EnvironmentVariables["MTX_WEBRTC"]);
+        Assert.Equal(":18189", context.EnvironmentVariables["MTX_WEBRTCLOCALUDPADDRESS"]);
+        Assert.Equal("127.0.0.1,media.example.com", context.EnvironmentVariables["MTX_WEBRTCADDITIONALHOSTS"]);
+        Assert.Equal("true", context.EnvironmentVariables["MTX_SRT"]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(65536)]
+    public void WithSrtRejectsInvalidHostPort(int port)
+    {
+        var builder = DistributedApplication.CreateBuilder();
+        var media = builder.AddMediaMTX("media");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => media.WithSrt(port));
+    }
+
+    [Fact]
     public void WithConfigBindMountMountsReadOnlyYamlFile()
     {
         var builder = DistributedApplication.CreateBuilder();
