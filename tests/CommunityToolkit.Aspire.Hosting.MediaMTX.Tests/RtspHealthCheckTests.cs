@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Sockets;
 using System.Text;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -20,7 +21,7 @@ public class RtspHealthCheckTests
         listener.Start();
 
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        var check = new RtspHealthCheck(ReferenceExpression.Create($"rtsp://127.0.0.1:{port}"));
+        var check = new RtspHealthCheck(ReferenceExpression.Create($"rtsp://127.0.0.1:{port.ToString(CultureInfo.InvariantCulture)}"));
         var serverTask = RespondAsync(listener, statusLine, cancellationToken);
 
         var result = await check.CheckHealthAsync(new HealthCheckContext(), cancellationToken);
