@@ -1,0 +1,42 @@
+# Temporary fork-only validation. Remove before opening the upstream pull request.
+name: MediaMTX CI (temporary)
+
+on:
+  push:
+    branches: [feature/mediamtx]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mediamtx-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-tests:
+    uses: ./.github/workflows/tests.yaml
+    with:
+      selected-tests: '["Hosting.MediaMTX.Tests"]'
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Pack MediaMTX
+        run: dotnet pack src/CommunityToolkit.Aspire.Hosting.MediaMTX -c Release -o ./nuget -p:PackageVersion=17.0.1-local.${{ github.run_number }}
+
+      - name: Upload NuGet package
+        uses: actions/upload-artifact@v7
+        with:
+          name: mediamtx-nuget
+          path: ./nuget/*.nupkg
+          if-no-files-found: error
