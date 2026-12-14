@@ -139,7 +139,8 @@ public class MediaMTXResourceCreationTests
 
         Assert.Equal("tcp", context.EnvironmentVariables["MTX_RTSPTRANSPORTS"]);
         Assert.Equal("true", context.EnvironmentVariables["MTX_WEBRTC"]);
-        Assert.Equal(":18189", context.EnvironmentVariables["MTX_WEBRTCLOCALUDPADDRESS"]);
+        var mediaAddress = Assert.IsType<ReferenceExpression>(context.EnvironmentVariables["MTX_WEBRTCLOCALUDPADDRESS"]);
+        Assert.Equal(":18189", await mediaAddress.GetValueAsync(TestContext.Current.CancellationToken));
         Assert.Equal("127.0.0.1,media.example.com", context.EnvironmentVariables["MTX_WEBRTCADDITIONALHOSTS"]);
         Assert.Equal("true", context.EnvironmentVariables["MTX_SRT"]);
     }
